@@ -22,8 +22,8 @@
 
 ## Публічний staging
 
-1. Підготувати Render image-backed web service, окрему PostgreSQL staging і GHCR image з доступом на читання для Render, якщо пакет приватний. Шлях образу в Render має збігатись із `ghcr.io/<owner>/<repository>` workflow.
+1. Для Git-сервісу Render вказати репозиторій проєкту та Dockerfile. У GitHub environment `staging` задати `STAGING_DEPLOY_SOURCE=git`. Для розгортання готового образу підготувати Render image-backed web service, окрему PostgreSQL staging і GHCR image з доступом на читання для Render, якщо пакет приватний. Шлях образу в Render має збігатись із `ghcr.io/<owner>/<repository>` workflow.
 2. У середовищі Render задати `DATABASE_URL`, `ACTOR_TOKENS` і health check path `/ready`. Для першого запуску застосувати `node dist/migrate-cli.js` у середовищі staging і додати дозволених тестових користувачів до `users` окремою операцією. Для перемикання трафіку потрібен тариф з одночасною роботою двох версій.
-3. У GitHub environment `staging` додати `RENDER_DEPLOY_HOOK` як secret і `STAGING_URL` як variable. Workflow публікує образ, передає digest у deploy hook і опитує публічні endpoints.
-4. Після merge в `main` зберегти URL GitHub run, URL deployment, SHA і digest. На публічному URL виконати `curl -fsS "${STAGING_URL%/}/ready"` і `curl -fsS "${STAGING_URL%/}/version"`. Очікується успішна готовність і точний SHA push у `main`. Перевірити чергу й перехід статусу на тестовій заявці зі staging-токенами. Зберегти sanitized результат без токенів, DSN та deploy hook.
+3. У GitHub environment `staging` додати `RENDER_DEPLOY_HOOK` як secret і `STAGING_URL` як variable. Для Git-сервісу workflow передає у deploy hook параметр `ref` із SHA перевіреного push. Для готового образу передає digest у `imgURL`. Далі опитує публічні endpoints.
+4. Після merge в `main` зберегти URL GitHub run, URL deployment, SHA коміту та, для готового образу, його digest. На публічному URL виконати `curl -fsS "${STAGING_URL%/}/ready"` і `curl -fsS "${STAGING_URL%/}/version"`. Очікується успішна готовність і точний SHA push у `main`. Перевірити чергу й перехід статусу на тестовій заявці зі staging-токенами. Зберегти sanitized результат без токенів, DSN та deploy hook.
 5. В історії deployment звірити, що попередня версія обслуговувала трафік до готовності нової. [ADR](../adr/0003-container-staging.md).

@@ -74,6 +74,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Publish immutable image
+        if: vars.STAGING_DEPLOY_SOURCE != 'git'
         id: image
         env:
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -86,7 +87,17 @@ jobs:
           digest=$(docker image inspect "$image:$GITHUB_SHA" --format '{{range .RepoDigests}}{{println .}}{{end}}' | awk -v image="$image" 'index($0,image "@")==1{print;exit}')
           test -n "$digest"
           echo "reference=$digest" >> "$GITHUB_OUTPUT"
+      - name: Deploy the verified commit on Render
+        if: vars.STAGING_DEPLOY_SOURCE == 'git'
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_HOOK"
+          curl --fail --silent --output /dev/null --max-time 20 \
+            --get --data-urlencode "ref=$GITHUB_SHA" "$DEPLOY_HOOK"
       - name: Ask the staging service to deploy the digest
+        if: vars.STAGING_DEPLOY_SOURCE != 'git'
         env:
           DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
           IMAGE: ${{ steps.image.outputs.reference }}
