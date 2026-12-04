@@ -1,10 +1,18 @@
 # Перевірка GitHub і staging
 
+## Перевірка в GitHub Actions · 4 грудня 2026
+
+Для `main` і базової гілки [PR ЛР4](https://github.com/britikovoleksandr-io41/dorm-repair-requests/pull/4) діє [правило обов’язкового PR та перевірки Verify](https://github.com/britikovoleksandr-io41/dorm-repair-requests/rules/28765937). Правило поширюється й на адміністратора.
+
+У коміті `0f4b975` навмисно додано невідформатований файл `src/ci-format-probe.js`. Prettier вказав на цей файл, крок `npm run check` повернув код 1, а GitHub для цього SHA повернув `mergeStateStatus: BLOCKED`. [Журнал невдалого Verify](https://github.com/britikovoleksandr-io41/dorm-repair-requests/actions/runs/47380765023/job/145207932783).
+
+Тестовий файл вилучено наступним комітом. Результати запусків для поточної ревізії наведено у [Checks PR ЛР4](https://github.com/britikovoleksandr-io41/dorm-repair-requests/pull/4/checks). Публічне розгортання перевіряється окремо.
+
 ## Підтверджено локально
 
 - У `7205279` локальні `actionlint` і перевірка Conventional Commits завершилися з кодом 0 після виправлення. `make ci-negative` зупинилася на Prettier з кодом 2. [Журнал CI](lab04-ci-local.txt) · [Негативний прогін](lab04-ci-negative.txt).
 - Ізольований контейнер застосував міграцію й повернув у `/version` SHA коду `260292000813a0d1a48b2f61ca80308a8159c1c4`. Сценарій ремонту пройшов. Після зупинки БД `/ready` повернув 503, `/health` — 200. [Команда та вивід](lab04-container.txt).
-- GitHub checks, merge gate та публічний staging окремо очікують виконання за кроками нижче. [Spec](../submission/lab04-spec.md).
+- Для публічного staging ще потрібні розгортання та перевірка за кроками нижче. [Spec](../submission/lab04-spec.md).
 
 ## GitHub checks і merge gate
 
