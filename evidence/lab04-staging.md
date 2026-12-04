@@ -2,9 +2,9 @@
 
 ## Перевірка в GitHub Actions · 4 грудня 2026
 
-Для `main` і базової гілки [PR ЛР4](https://github.com/britikovoleksandr-io41/dorm-repair-requests/pull/4) діє [правило обов’язкового PR та перевірки Verify](https://github.com/britikovoleksandr-io41/dorm-repair-requests/rules/28765937). Правило поширюється й на адміністратора.
+Для `main` і базової гілки [PR ЛР4](https://github.com/britikovoleksandr-io41/dorm-repair-requests/pull/4) діє [правило обов’язкового PR та перевірки Verify](https://github.com/britikovoleksandr-io41/dorm-repair-requests/rules/28767804). Правило поширюється й на адміністратора.
 
-У коміті `0f4b975` навмисно додано невідформатований файл `src/ci-format-probe.js`. Prettier вказав на цей файл, крок `npm run check` повернув код 1, а GitHub для цього SHA повернув `mergeStateStatus: BLOCKED`. [Журнал невдалого Verify](https://github.com/britikovoleksandr-io41/dorm-repair-requests/actions/runs/47380765023/job/145207932783).
+У коміті `c1a53d8` навмисно додано невідформатований файл `src/ci-format-probe.js`. Prettier вказав на цей файл, крок `npm run check` повернув код 1, а GitHub для цього SHA повернув `mergeStateStatus: BLOCKED`. [Журнал невдалого Verify](https://github.com/britikovoleksandr-io41/dorm-repair-requests/actions/runs/47386392014/job/145227737050).
 
 Тестовий файл вилучено наступним комітом. Результати запусків для поточної ревізії наведено у [Checks PR ЛР4](https://github.com/britikovoleksandr-io41/dorm-repair-requests/pull/4/checks). Публічне розгортання перевіряється окремо.
 
