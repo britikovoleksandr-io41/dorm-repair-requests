@@ -2,10 +2,9 @@
 set -eu
 
 root=$(git rev-parse --show-toplevel)
-mkdir -p "$root/.lab-local"
-fixture=$(mktemp -d "$root/.lab-local/lab01-hooks.XXXXXX")
+fixture=$(mktemp -d "${TMPDIR:-/tmp}/lab01-hooks.XXXXXX")
 trap 'rm -rf "$fixture"' EXIT
-git -C "$root" archive --output="$fixture/tree.tar" 52ff4b8
+git -C "$root" archive --output="$fixture/tree.tar" f922923
 mkdir "$fixture/tree"
 tar -xf "$fixture/tree.tar" -C "$fixture/tree"
 cd "$fixture/tree"
@@ -32,6 +31,19 @@ npm run hooks:install
 test -x .git/hooks/pre-commit
 test -x .git/hooks/pre-push
 echo 'Both project hooks installed'
+
+# The unstaged fix must not hide the staged formatting violation.
+git show "$dirty:src/negative.js" > src/negative.js
+git add src/negative.js
+printf '%s\n' 'export const negative = { lab: 1 };' > src/negative.js
+if git commit -qm 'test: staged formatting violation' > "$fixture/staged.txt" 2>&1; then
+  echo 'Negative pre-commit unexpectedly passed' >&2
+  exit 1
+fi
+grep -Fq '[warn] src/negative.js' "$fixture/staged.txt"
+git restore --staged src/negative.js
+rm src/negative.js
+echo 'Pre-commit rejected the staged error despite an unstaged fix'
 
 run_pre_push() {
   printf 'refs/heads/fixture %s refs/heads/fixture %040d\n' "$1" 0 | .git/hooks/pre-push
