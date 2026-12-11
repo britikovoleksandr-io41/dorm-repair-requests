@@ -172,6 +172,8 @@ test('queue validates filters and breaks timestamp ties before pagination', asyn
     ['offset', '-1'],
     ['offset', '100001'],
     ['offset', '1e2'],
+    ['cursor', 'broken'],
+    ['cursor', '2026-02-31T00:00:00.999999Z_' + randomUUID()],
   ]) {
     const response = await call(400, `/requests?${key}=${value}`, { actor });
     assert.equal(response.value.error, `invalid_${key}`);
@@ -181,7 +183,7 @@ test('queue validates filters and breaks timestamp ties before pagination', asyn
     await pool.query(
       `INSERT INTO repair_requests
         (id,resident_id,idempotency_key,location,category,description,created_at)
-        VALUES ($1,$2,$3,'Room','other','Test', '2026-01-01T00:00:00Z')`,
+        VALUES ($1,$2,$3,'Room','other','Test', '2026-01-01T00:00:00.123456Z')`,
       [id, actor.id, randomUUID()],
     );
   }
@@ -196,4 +198,14 @@ test('queue validates filters and breaks timestamp ties before pagination', asyn
       [id],
     );
   }
+  const first = await call(200, '/requests?limit=1', { actor });
+  const cursor = encodeURIComponent(first.value.nextCursor);
+  const second = await call(200, `/requests?limit=1&cursor=${cursor}`, {
+    actor,
+  });
+  assert.deepEqual(
+    second.value.items.map((row) => row.id),
+    [ids[1]],
+  );
+  assert.equal(second.value.nextCursor, null);
 });

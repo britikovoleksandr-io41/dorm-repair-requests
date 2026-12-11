@@ -28,7 +28,7 @@ test('replacement process reads a new token configuration', async (t) => {
   await first(200, '/requests', { actor: technician });
 });
 
-test('inserting a newer item shifts an OFFSET page', async (t) => {
+test('cursor skips a newer insertion that shifts an OFFSET page', async (t) => {
   await prepareDatabase(t);
   const call = client((await startChild(t)).base);
   const { resident } = actors;
@@ -42,7 +42,7 @@ test('inserting a newer item shifts an OFFSET page', async (t) => {
     return result.value.id;
   }
 
-  await create('Перша заявка');
+  const oldest = await create('Перша заявка');
   const firstPage = await create('Друга заявка');
   const { value } = await call(200, '/requests?limit=1', { actor: resident });
   assert.equal(value.items[0].id, firstPage);
@@ -53,4 +53,17 @@ test('inserting a newer item shifts an OFFSET page', async (t) => {
   });
   assert.equal(next.value.items[0].id, firstPage);
   assert.notEqual(next.value.items[0].id, newest);
+  assert.ok(value.nextCursor);
+  const cursor = encodeURIComponent(value.nextCursor);
+  const continued = await call(200, `/requests?limit=1&cursor=${cursor}`, {
+    actor: resident,
+  });
+  assert.deepEqual(
+    continued.value.items.map((row) => row.id),
+    [oldest],
+  );
+  const mixed = await call(400, `/requests?cursor=${cursor}&offset=1`, {
+    actor: resident,
+  });
+  assert.equal(mixed.value.error, 'invalid_cursor');
 });
