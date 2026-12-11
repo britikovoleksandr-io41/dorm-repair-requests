@@ -83,18 +83,31 @@ test(
       );
     }
 
-    const queue = await call(200, '/requests?limit=20', { actor: technician });
-    for (
-      let attempt = 0;
-      attempt < 50 &&
-      !records.some(
-        (row) =>
-          row.businessProcessId === queue.processId &&
-          row.event === 'http.finish',
+    for (const limit of [1, 20]) {
+      const queue = await call(200, `/requests?limit=${limit}`, {
+        actor: technician,
+      });
+      const byRequest = () =>
+        records.filter((row) => row.businessProcessId === queue.processId);
+      for (
+        let attempt = 0;
+        attempt < 50 && !byRequest().some((row) => row.event === 'http.finish');
+        attempt++
+      ) {
+        await delay(10);
+      }
+      const entries = byRequest();
+      assert.ok(entries.some((row) => row.event === 'http.finish'));
+      const count = queue.value.items.length;
+      if (limit === 1) assert.equal(count, 1);
+      else assert.ok(count >= 2);
+      assert.deepEqual(
+        entries
+          .filter((row) => row.event === 'db.query.finish')
+          .map(({ operation, rows }) => [operation, rows]),
+        [['requests.list', count]],
+        'one SELECT for the entire page, regardless of its size',
       );
-      attempt++
-    ) {
-      await delay(10);
     }
     const requestRecords = records.filter(
       (entry) => entry.businessProcessId === journey.processId,
@@ -121,16 +134,6 @@ test(
           row.operation === 'transaction.rollback',
       ),
     );
-    const queueQueries = records.filter(
-      (row) =>
-        row.businessProcessId === queue.processId &&
-        row.event === 'db.query.finish',
-    );
-    assert.deepEqual(
-      queueQueries.map((row) => row.operation),
-      ['requests.list'],
-    );
-
     // Hold an exclusive lock long enough to go through PostgreSQL's real statement timeout.
     const locked = await pool.connect();
     try {
@@ -149,3 +152,48 @@ test(
     );
   },
 );
+
+test('queue validates filters and breaks timestamp ties before pagination', async (t) => {
+  const pool = await prepareDatabase(t);
+  const actor = { ...actors.resident, id: randomUUID() };
+  await pool.query('INSERT INTO users (id, role) VALUES ($1,$2)', [
+    actor.id,
+    actor.role,
+  ]);
+  const { base } = await startChild(t, {
+    ACTOR_TOKENS: JSON.stringify([actor]),
+  });
+  const call = client(base);
+  for (const [key, value] of [
+    ['status', 'closed'],
+    ['category', 'unknown'],
+    ['limit', '0'],
+    ['limit', '101'],
+    ['offset', '-1'],
+    ['offset', '100001'],
+    ['offset', '1e2'],
+  ]) {
+    const response = await call(400, `/requests?${key}=${value}`, { actor });
+    assert.equal(response.value.error, `invalid_${key}`);
+  }
+  const ids = [randomUUID(), randomUUID()].sort().reverse();
+  for (const id of [...ids].reverse()) {
+    await pool.query(
+      `INSERT INTO repair_requests
+        (id,resident_id,idempotency_key,location,category,description,created_at)
+        VALUES ($1,$2,$3,'Room','other','Test', '2026-01-01T00:00:00Z')`,
+      [id, actor.id, randomUUID()],
+    );
+  }
+  for (const [offset, id] of ids.entries()) {
+    const { value } = await call(
+      200,
+      `/requests?category=other&status=open&limit=1&offset=${offset}`,
+      { actor },
+    );
+    assert.deepEqual(
+      value.items.map((row) => row.id),
+      [id],
+    );
+  }
+});
