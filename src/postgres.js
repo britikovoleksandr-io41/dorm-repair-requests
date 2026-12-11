@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-export const requestColumns = `id, resident_id AS "residentId", assignee_id AS "assigneeId",
+const requestColumns = `id, resident_id AS "residentId", assignee_id AS "assigneeId",
   location, category, description, status, created_at AS "createdAt"`;
 
 async function appendEvent(

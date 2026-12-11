@@ -41,7 +41,7 @@ const server = createHttpServer({
   authenticate,
   service,
   log,
-  version: process.env.APP_SHA ?? 'local',
+  version: process.env.RENDER_GIT_COMMIT || process.env.APP_SHA || 'local',
   ready: () => db.query('readiness.ping', 'SELECT 1'),
 });
 for (const signal of ['SIGTERM', 'SIGINT']) {

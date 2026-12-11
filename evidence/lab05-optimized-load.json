@@ -1,24 +1,24 @@
 {
-  "revision": "4d4a25fc98247f23675891a5e092459311df0a1e",
+  "revision": "4a81772aa2be9b4516e055c4949bd3f0e37acebc",
   "mode": "load",
   "fixture": {
     "requests": 120360,
     "events": 156360,
     "filtered": 5647,
     "residentFiltered": 88,
-    "postgres": "PostgreSQL 17.11 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit"
+    "postgres": "PostgreSQL 17.12 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit"
   },
   "index": {
     "result": "index created",
-    "buildMs": 92.46841700000004,
+    "buildMs": 90.60395800000015,
     "bytes": 7315456
   },
   "concurrency": 8,
   "warmupReads": 32,
   "env": {
-    "node": "v25.7.0",
+    "node": "v24.22.3",
     "os": "darwin",
-    "release": "27.0.0",
+    "release": "27.2.0",
     "architecture": "arm64",
     "cpu": "Apple M5 Pro",
     "docker": "29.6.1"
@@ -29,12 +29,12 @@
         "Node Type": "Limit",
         "Parallel Aware": false,
         "Async Capable": false,
-        "Startup Cost": 58.39,
-        "Total Cost": 87.37,
+        "Startup Cost": 57.47,
+        "Total Cost": 86,
         "Plan Rows": 20,
         "Plan Width": 131,
-        "Actual Startup Time": 0.022,
-        "Actual Total Time": 0.027,
+        "Actual Startup Time": 0.018,
+        "Actual Total Time": 0.023,
         "Actual Rows": 20,
         "Actual Loops": 1,
         "Shared Hit Blocks": 32,
@@ -58,11 +58,11 @@
             "Relation Name": "repair_requests",
             "Alias": "repair_requests",
             "Startup Cost": 0.42,
-            "Total Cost": 8198.76,
-            "Plan Rows": 5657,
+            "Total Cost": 8186.02,
+            "Plan Rows": 5739,
             "Plan Width": 131,
-            "Actual Startup Time": 0.011,
-            "Actual Total Time": 0.025,
+            "Actual Startup Time": 0.01,
+            "Actual Total Time": 0.021,
             "Actual Rows": 60,
             "Actual Loops": 1,
             "Index Cond": "((status = 'open'::text) AND (category = 'plumbing'::text))",
@@ -92,21 +92,21 @@
         "Temp Read Blocks": 0,
         "Temp Written Blocks": 0
       },
-      "Planning Time": 0.099,
+      "Planning Time": 0.088,
       "Triggers": [],
-      "Execution Time": 0.037
+      "Execution Time": 0.031
     },
     "residentQueue": {
       "Plan": {
         "Node Type": "Limit",
         "Parallel Aware": false,
         "Async Capable": false,
-        "Startup Cost": 697.96,
-        "Total Cost": 698.01,
+        "Startup Cost": 691.94,
+        "Total Cost": 691.99,
         "Plan Rows": 20,
         "Plan Width": 131,
-        "Actual Startup Time": 0.551,
-        "Actual Total Time": 0.552,
+        "Actual Startup Time": 0.502,
+        "Actual Total Time": 0.504,
         "Actual Rows": 20,
         "Actual Loops": 1,
         "Shared Hit Blocks": 152,
@@ -125,12 +125,12 @@
             "Parent Relationship": "Outer",
             "Parallel Aware": false,
             "Async Capable": false,
-            "Startup Cost": 697.86,
-            "Total Cost": 698.13,
-            "Plan Rows": 106,
+            "Startup Cost": 691.84,
+            "Total Cost": 692.1,
+            "Plan Rows": 104,
             "Plan Width": 131,
-            "Actual Startup Time": 0.549,
-            "Actual Total Time": 0.551,
+            "Actual Startup Time": 0.5,
+            "Actual Total Time": 0.502,
             "Actual Rows": 60,
             "Actual Loops": 1,
             "Sort Key": [
@@ -158,12 +158,12 @@
                 "Async Capable": false,
                 "Relation Name": "repair_requests",
                 "Alias": "repair_requests",
-                "Startup Cost": 338.59,
-                "Total Cost": 694.3,
-                "Plan Rows": 106,
+                "Startup Cost": 338.9,
+                "Total Cost": 688.35,
+                "Plan Rows": 104,
                 "Plan Width": 131,
-                "Actual Startup Time": 0.488,
-                "Actual Total Time": 0.535,
+                "Actual Startup Time": 0.444,
+                "Actual Total Time": 0.486,
                 "Actual Rows": 88,
                 "Actual Loops": 1,
                 "Recheck Cond": "((resident_id = 'resident-1'::text) AND (status = 'open'::text) AND (category = 'plumbing'::text))",
@@ -186,12 +186,12 @@
                     "Parent Relationship": "Outer",
                     "Parallel Aware": false,
                     "Async Capable": false,
-                    "Startup Cost": 338.59,
-                    "Total Cost": 338.59,
-                    "Plan Rows": 106,
+                    "Startup Cost": 338.9,
+                    "Total Cost": 338.9,
+                    "Plan Rows": 104,
                     "Plan Width": 0,
-                    "Actual Startup Time": 0.479,
-                    "Actual Total Time": 0.479,
+                    "Actual Startup Time": 0.436,
+                    "Actual Total Time": 0.436,
                     "Actual Rows": 0,
                     "Actual Loops": 1,
                     "Shared Hit Blocks": 64,
@@ -212,11 +212,11 @@
                         "Async Capable": false,
                         "Index Name": "repair_requests_resident_id_idempotency_key_key",
                         "Startup Cost": 0,
-                        "Total Cost": 113.3,
-                        "Plan Rows": 2251,
+                        "Total Cost": 108.79,
+                        "Plan Rows": 2183,
                         "Plan Width": 0,
-                        "Actual Startup Time": 0.179,
-                        "Actual Total Time": 0.179,
+                        "Actual Startup Time": 0.152,
+                        "Actual Total Time": 0.152,
                         "Actual Rows": 2235,
                         "Actual Loops": 1,
                         "Index Cond": "(resident_id = 'resident-1'::text)",
@@ -238,11 +238,11 @@
                         "Async Capable": false,
                         "Index Name": "repair_requests_status_category_order",
                         "Startup Cost": 0,
-                        "Total Cost": 224.99,
-                        "Plan Rows": 5657,
+                        "Total Cost": 229.81,
+                        "Plan Rows": 5739,
                         "Plan Width": 0,
-                        "Actual Startup Time": 0.26,
-                        "Actual Total Time": 0.26,
+                        "Actual Startup Time": 0.24,
+                        "Actual Total Time": 0.24,
                         "Actual Rows": 5647,
                         "Actual Loops": 1,
                         "Index Cond": "((status = 'open'::text) AND (category = 'plumbing'::text))",
@@ -277,9 +277,9 @@
         "Temp Read Blocks": 0,
         "Temp Written Blocks": 0
       },
-      "Planning Time": 0.024,
+      "Planning Time": 0.022,
       "Triggers": [],
-      "Execution Time": 0.569
+      "Execution Time": 0.52
     }
   },
   "results": [
@@ -289,15 +289,15 @@
         "technicianQueue": {
           "httpMs": {
             "count": 240,
-            "p50": 1.6982499999999163,
-            "p95": 2.9628750000001673,
-            "p99": 3.371165999999903
+            "p50": 1.7384580000002643,
+            "p95": 2.8394170000001395,
+            "p99": 4.802958999999646
           },
           "sqlMs": {
             "count": 240,
-            "p50": 0.8660419999999931,
-            "p95": 1.835125000000005,
-            "p99": 2.2853749999999877
+            "p50": 0.8691249999999968,
+            "p95": 1.8140000000000072,
+            "p99": 2.136499999999998
           },
           "queriesPerRequest": [
             1
@@ -306,15 +306,15 @@
         "residentQueue": {
           "httpMs": {
             "count": 240,
-            "p50": 1.7564170000000559,
-            "p95": 2.4423750000000837,
-            "p99": 2.8952909999998155
+            "p50": 2.143749999999727,
+            "p95": 3.2662500000001273,
+            "p99": 3.7234169999996993
           },
           "sqlMs": {
             "count": 240,
-            "p50": 1.2451250000000016,
-            "p95": 1.7263749999999902,
-            "p99": 2.002082999999999
+            "p50": 1.4149589999999819,
+            "p95": 2.10529200000002,
+            "p99": 2.6287909999999783
           },
           "queriesPerRequest": [
             1
@@ -323,15 +323,15 @@
         "claim": {
           "httpMs": {
             "count": 120,
-            "p50": 3.769416000000092,
-            "p95": 9.744584000000032,
-            "p99": 11.28816599999982
+            "p50": 4.3246250000001965,
+            "p95": 8.248583000000053,
+            "p99": 9.039083000000119
           },
           "sqlMs": {
             "count": 120,
-            "p50": 3.194082999999978,
-            "p95": 6.431832000000043,
-            "p99": 9.063916999999947
+            "p50": 3.525331999999935,
+            "p95": 5.219126000000017,
+            "p99": 5.918083000000024
           },
           "queriesPerRequest": [
             5
@@ -340,15 +340,15 @@
         "resolve": {
           "httpMs": {
             "count": 120,
-            "p50": 3.6812919999997575,
-            "p95": 5.10654199999999,
-            "p99": 10.669875000000047
+            "p50": 4.171875,
+            "p95": 7.96854200000007,
+            "p99": 9.421499999999924
           },
           "sqlMs": {
             "count": 120,
-            "p50": 3.071957999999995,
-            "p95": 4.295874000000026,
-            "p99": 9.986707999999965
+            "p50": 3.417415999999946,
+            "p95": 6.6980839999999375,
+            "p99": 7.364915999999994
           },
           "queriesPerRequest": [
             5
@@ -357,12 +357,12 @@
       },
       "process": {
         "event": "bench.process",
-        "userCpuMs": 335.279,
-        "systemCpuMs": 70.129,
-        "maxRssKiB": 92560,
-        "eventLoopActiveMs": 225.66204500781248,
-        "eventLoopIdleMs": 85.219913,
-        "eventLoopUtilization": 0.7258769420197153
+        "userCpuMs": 294.852,
+        "systemCpuMs": 65.211,
+        "maxRssKiB": 94368,
+        "eventLoopActiveMs": 226.47401000047682,
+        "eventLoopIdleMs": 101.609865,
+        "eventLoopUtilization": 0.6902930233927153
       }
     },
     {
@@ -371,15 +371,15 @@
         "technicianQueue": {
           "httpMs": {
             "count": 240,
-            "p50": 1.4087919999997212,
-            "p95": 3.174250000000029,
-            "p99": 4.375625000000127
+            "p50": 1.577792000000045,
+            "p95": 3.180916999999681,
+            "p99": 3.948040999999648
           },
           "sqlMs": {
             "count": 240,
-            "p50": 0.8122079999999983,
-            "p95": 1.5529159999999962,
-            "p99": 1.9787500000000051
+            "p50": 0.9096669999999989,
+            "p95": 1.8965000000000032,
+            "p99": 2.3795000000000073
           },
           "queriesPerRequest": [
             1
@@ -388,15 +388,15 @@
         "residentQueue": {
           "httpMs": {
             "count": 240,
-            "p50": 1.6517499999999927,
-            "p95": 2.3897909999996045,
-            "p99": 3.037833000000319
+            "p50": 1.815458000000035,
+            "p95": 2.561166999999841,
+            "p99": 2.8492089999999735
           },
           "sqlMs": {
             "count": 240,
-            "p50": 1.1492920000000026,
-            "p95": 1.7178749999999923,
-            "p99": 2.3408749999999827
+            "p50": 1.3161660000000097,
+            "p95": 1.9590410000000134,
+            "p99": 2.326166999999998
           },
           "queriesPerRequest": [
             1
@@ -405,15 +405,15 @@
         "claim": {
           "httpMs": {
             "count": 120,
-            "p50": 4.335292000000209,
-            "p95": 8.242209000000003,
-            "p99": 8.97995899999978
+            "p50": 3.787166999999954,
+            "p95": 5.521958999999697,
+            "p99": 5.986917000000176
           },
           "sqlMs": {
             "count": 120,
-            "p50": 3.710958999999974,
-            "p95": 6.406916999999993,
-            "p99": 6.876207999999991
+            "p50": 3.3035409999999956,
+            "p95": 4.817122999999981,
+            "p99": 5.436749999999961
           },
           "queriesPerRequest": [
             5
@@ -422,15 +422,15 @@
         "resolve": {
           "httpMs": {
             "count": 120,
-            "p50": 4.3745420000000195,
-            "p95": 6.051792000000205,
-            "p99": 6.298666000000139
+            "p50": 4.107500000000073,
+            "p95": 6.06775000000016,
+            "p99": 6.497417000000041
           },
           "sqlMs": {
             "count": 120,
-            "p50": 3.5810840000000326,
-            "p95": 4.937874000000079,
-            "p99": 5.327582999999976
+            "p50": 3.4962910000000136,
+            "p95": 4.784124999999989,
+            "p99": 5.323417999999947
           },
           "queriesPerRequest": [
             5
@@ -439,12 +439,12 @@
       },
       "process": {
         "event": "bench.process",
-        "userCpuMs": 312.66,
-        "systemCpuMs": 65.195,
-        "maxRssKiB": 89008,
-        "eventLoopActiveMs": 226.5033199628067,
-        "eventLoopIdleMs": 52.438805,
-        "eventLoopUtilization": 0.8120082973950528
+        "userCpuMs": 272.789,
+        "systemCpuMs": 57.149,
+        "maxRssKiB": 92848,
+        "eventLoopActiveMs": 197.89974900446606,
+        "eventLoopIdleMs": 74.530418,
+        "eventLoopUtilization": 0.7264237701004008
       }
     },
     {
@@ -453,15 +453,15 @@
         "technicianQueue": {
           "httpMs": {
             "count": 240,
-            "p50": 1.5019999999999527,
-            "p95": 2.6883749999997235,
-            "p99": 2.948374999999942
+            "p50": 1.5408749999996871,
+            "p95": 2.4411660000000666,
+            "p99": 3.045209000000341
           },
           "sqlMs": {
             "count": 240,
-            "p50": 0.850166999999999,
-            "p95": 1.9819999999999993,
-            "p99": 2.1792090000000144
+            "p50": 0.9009160000000094,
+            "p95": 1.5348749999999995,
+            "p99": 2.0964579999999984
           },
           "queriesPerRequest": [
             1
@@ -470,15 +470,15 @@
         "residentQueue": {
           "httpMs": {
             "count": 240,
-            "p50": 1.8456249999999272,
-            "p95": 2.634625000000142,
-            "p99": 3.5114590000002863
+            "p50": 1.868249999999989,
+            "p95": 2.7650830000002316,
+            "p99": 3.119833000000199
           },
           "sqlMs": {
             "count": 240,
-            "p50": 1.3074589999999944,
-            "p95": 1.985874999999993,
-            "p99": 2.6837500000000034
+            "p50": 1.346082999999993,
+            "p95": 2.0349999999999966,
+            "p99": 2.3466250000000173
           },
           "queriesPerRequest": [
             1
@@ -487,15 +487,15 @@
         "claim": {
           "httpMs": {
             "count": 120,
-            "p50": 3.502249999999549,
-            "p95": 5.581084000000374,
-            "p99": 6.552124999999251
+            "p50": 3.805499999999938,
+            "p95": 7.883582999999817,
+            "p99": 9.5278330000001
           },
           "sqlMs": {
             "count": 120,
-            "p50": 3.065958999999964,
-            "p95": 4.744083999999987,
-            "p99": 5.364291000000009
+            "p50": 3.330209000000025,
+            "p95": 6.7445410000000265,
+            "p99": 8.16004300000003
           },
           "queriesPerRequest": [
             5
@@ -504,15 +504,15 @@
         "resolve": {
           "httpMs": {
             "count": 120,
-            "p50": 3.282749999999396,
-            "p95": 4.744166999999834,
-            "p99": 5.313874999999825
+            "p50": 3.7512910000000375,
+            "p95": 5.008291999999983,
+            "p99": 5.486166000000139
           },
           "sqlMs": {
             "count": 120,
-            "p50": 2.8039569999999117,
-            "p95": 3.822125000000028,
-            "p99": 4.082374999999956
+            "p50": 3.240667999999971,
+            "p95": 4.395000000000152,
+            "p99": 4.552334999999971
           },
           "queriesPerRequest": [
             5
@@ -521,12 +521,12 @@
       },
       "process": {
         "event": "bench.process",
-        "userCpuMs": 293.238,
-        "systemCpuMs": 57.011,
-        "maxRssKiB": 92000,
-        "eventLoopActiveMs": 197.21880502098082,
-        "eventLoopIdleMs": 61.252945,
-        "eventLoopUtilization": 0.7630188018805616
+        "userCpuMs": 264.327,
+        "systemCpuMs": 57.244,
+        "maxRssKiB": 94144,
+        "eventLoopActiveMs": 201.92574899457168,
+        "eventLoopIdleMs": 67.783543,
+        "eventLoopUtilization": 0.7486792446091762
       }
     }
   ]

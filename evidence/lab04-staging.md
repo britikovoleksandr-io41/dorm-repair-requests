@@ -8,22 +8,31 @@
 
 Тестовий файл вилучено наступним комітом. Результати запусків для поточної ревізії наведено у [Checks PR ЛР4](https://github.com/britikovoleksandr-io41/dorm-repair-requests/pull/4/checks). Публічне розгортання перевіряється окремо.
 
-## Підтверджено локально
+[Успішна перевірка після виправлення](https://github.com/britikovoleksandr-io41/dorm-repair-requests/actions/runs/47386546431/job/145228273384) · [Деплой ЛР4](https://github.com/britikovoleksandr-io41/dorm-repair-requests/actions/runs/47401872466/job/145282827847). На `c33d826` журнал підтверджує версію і готовність. Він не містить історії тестової заявки.
 
-- У `7205279` локальні `actionlint` і перевірка Conventional Commits завершилися з кодом 0 після виправлення. `make ci-negative` зупинилася на Prettier з кодом 2. [Журнал CI](lab04-ci-local.txt) · [Негативний прогін](lab04-ci-negative.txt).
-- Ізольований контейнер застосував міграцію й повернув у `/version` SHA коду `260292000813a0d1a48b2f61ca80308a8159c1c4`. Сценарій ремонту пройшов. Після зупинки БД `/ready` повернув 503, `/health` — 200. [Команда та вивід](lab04-container.txt).
-- Для публічного staging ще потрібні розгортання та перевірка за кроками нижче. [Spec](../submission/lab04-spec.md).
+## Публічна перевірка 11.12.2026
 
-## GitHub checks і merge gate
+- [Версія](https://dorm-repairs-britikov-lab04.onrender.com/version) повернула `5b03c12c1b920244ce9b144fd5ccef647947b062` після злиття ЛР5.
+- [Готовність](https://dorm-repairs-britikov-lab04.onrender.com/ready) повернула `ready`, [стан процесу](https://dorm-repairs-britikov-lab04.onrender.com/health) — `ok`.
+- Сценарій з авторизацією на публічній адресі не перевірено. Для нього потрібні тестові токени мешканця та майстра.
 
-1. Після дозволу опублікувати гілку й відкрити PR ЛР4 на зазначену в індексі базу. Зберегти URL PR і URL запуску `Verify` із SHA. [Локальний індекс](../submission/README.md).
-2. Для `main` увімкнути вимогу PR, зробити check `Verify` обов’язковим, заборонити force push. Якщо використовується squash merge, встановити Conventional Commit як заголовок фінального коміту. За потреби вимагати актуальність PR відносно бази.
-3. На тимчасовій гілці створити явно неформатований fixture, наприклад `src/ci-intentional-format-failure.js`, і відкрити окремий тестовий PR на захищену гілку. Зафіксувати URL червоного check і стан заблокованого merge. Прибрати fixture наступним комітом і зафіксувати зелений check. Ручний workflow dispatch з `negative=true` перевіряє CI, а доказом блокування служить саме PR з обов’язковим check.
+## Перевірка після деплою
 
-## Публічний staging
+[Render Blueprint](../render.yaml) описує цільову конфігурацію Git-сервісу. На Render потрібні `DATABASE_URL`, `ACTOR_TOKENS` і заздалегідь створені тестові актори. У середовищі GitHub staging потрібні `STAGING_DEPLOY_SOURCE=git`, `STAGING_URL`, секрети `RENDER_DEPLOY_HOOK`, `STAGING_RESIDENT_TOKEN` і `STAGING_TECHNICIAN_TOKEN`. Відсутні токени призводять до помилки перевірки сценарію. Раннер не має доступу до PostgreSQL стенда.
 
-1. Для Git-сервісу Render вказати репозиторій проєкту та Dockerfile. У GitHub environment `staging` задати `STAGING_DEPLOY_SOURCE=git`. Для розгортання готового образу підготувати Render image-backed web service, окрему PostgreSQL staging і GHCR image з доступом на читання для Render, якщо пакет приватний. Шлях образу в Render має збігатись із `ghcr.io/<owner>/<repository>` workflow.
-2. У середовищі Render задати `DATABASE_URL`, `ACTOR_TOKENS` і health check path `/ready`. Для першого запуску застосувати `node dist/migrate-cli.js` у середовищі staging і додати дозволених тестових користувачів до `users` окремою операцією. Для перемикання трафіку потрібен тариф з одночасною роботою двох версій.
-3. У GitHub environment `staging` додати `RENDER_DEPLOY_HOOK` як secret і `STAGING_URL` як variable. Для Git-сервісу workflow передає у deploy hook параметр `ref` із SHA перевіреного push. Для готового образу передає digest у `imgURL`. Далі опитує публічні endpoints.
-4. Після merge в `main` зберегти URL GitHub run, URL deployment, SHA коміту та, для готового образу, його digest. На публічному URL виконати `curl -fsS "${STAGING_URL%/}/ready"` і `curl -fsS "${STAGING_URL%/}/version"`. Очікується успішна готовність і точний SHA push у `main`. Перевірити чергу й перехід статусу на тестовій заявці зі staging-токенами. Зберегти sanitized результат без токенів, DSN та deploy hook.
-5. В історії deployment звірити, що попередня версія обслуговувала трафік до готовності нової. [ADR](../adr/0003-container-staging.md).
+Після звірки SHA та готовності [workflow](../.github/workflows/verify.yml) запускає `node scripts/verify-staging.js` з `EXPECTED_SHA` цього push. Скрипт створює одну тестову заявку, знаходить її в черзі майстра, призначає, закриває, перечитує історію як мешканець та повторно звіряє SHA. У stdout потрапляють SHA, ID, стани та результат перевірок. [Умова перемикання трафіку](../adr/0003-container-staging.md) описує поведінку Render. Застосування Blueprint до чинного сервісу й безперервність трафіку у конкретному деплої окремо не спостерігались.
+
+## Локальна перевірка
+
+У `4c6e18a` з’явився CI, у `d52ef33` виправлено контекст job і перевірку комітів. [Початковий журнал](lab04-ci-local.txt) · [Негативний прогін](lab04-ci-negative.txt).
+
+На ревізії `f39b8e6` команда `sh scripts/verify-container.sh "$image" "$sha"` із локальним образом, зібраним через `docker build --build-arg APP_SHA="$sha" -t "$image" .`, дала наведений нижче результат. Перший запуск застосував міграцію та відхилив відсутніх акторів. Після їх додавання той самий скрипт HTTP-перевірки пройшов у Docker.
+
+```text
+GET /ready {"status":"ready"}
+GET /version {"sha":"f39b8e6d2123588ea0bf1a1bcfd4a56b6b878fa5"}
+Container HTTP repair journey passed
+{"sha":"f39b8e6d2123588ea0bf1a1bcfd4a56b6b878fa5","requestId":"7b2bed6b-5e0e-442c-99d6-b6ead2cb7a12","history":["open","in_progress","resolved"],"queue":true,"ready":true}
+GET /ready with PostgreSQL stopped: 503
+GET /health with PostgreSQL stopped: 200
+```

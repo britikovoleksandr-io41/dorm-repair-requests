@@ -48,10 +48,16 @@ printf '\nGET /version '
 version=$(curl -fsS "$base/version")
 printf '%s\n' "$version"
 test "$version" = "{\"sha\":\"$sha\"}"
-node --input-type=module - "$base" <<'JS'
+node --input-type=module - "$base" "$sha" <<'JS'
 import { client, repairJourney } from './test/api-scenario.js';
+import { actors } from './test/actors.js';
 await repairJourney(client(process.argv[2]), 'container-smoke');
 console.log('Container HTTP repair journey passed');
+process.env.STAGING_URL = process.argv[2];
+process.env.EXPECTED_SHA = process.argv[3];
+process.env.STAGING_RESIDENT_TOKEN = actors.resident.token;
+process.env.STAGING_TECHNICIAN_TOKEN = actors.technician.token;
+await import('./scripts/verify-staging.js');
 JS
 docker stop "$db" >/dev/null
 code=$(curl -sS --max-time 9 -o /dev/null -w '%{http_code}' "$base/ready")

@@ -4,6 +4,7 @@
   "testRunner": "command",
   "commandRunner": { "command": "node --test test/policy.unit.test.js" },
   "coverageAnalysis": "off",
+  "thresholds": { "break": 100 },
   "concurrency": 4,
   "reporters": ["clear-text", "json", "html"]
 }
