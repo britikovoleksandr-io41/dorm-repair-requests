@@ -284,7 +284,7 @@ try {
   ]) {
     const { rows } = await database.query(
       `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ${queueSql}`,
-      [owner, 'open', 'plumbing', 20, 40],
+      [owner, 'open', 'plumbing', 21, 40, null, null],
     );
     [plans[name]] = rows[0]['QUERY PLAN'];
   }
@@ -296,12 +296,17 @@ const results = [];
 for (let run = 1; run <= repetitions; run++) {
   results.push(await replicate(run));
 }
+const claimP95 = distribution(
+  results.map((run) => run.scenarios.claim.httpMs.p95),
+).p50;
+const claimBudgetMs = 10;
 console.log(
   JSON.stringify(
     {
       revision,
       mode,
       fixture,
+      ...(mode === 'load' ? { claimMedianP95Ms: claimP95, claimBudgetMs } : {}),
       index,
       concurrency,
       warmupReads: 32,
@@ -324,3 +329,10 @@ console.log(
     2,
   ),
 );
+
+if (mode === 'load' && claimP95 > claimBudgetMs) {
+  console.error(
+    `Median claim p95 ${claimP95.toFixed(2)} ms exceeds ${claimBudgetMs} ms`,
+  );
+  process.exitCode = 1;
+}

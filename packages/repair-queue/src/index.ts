@@ -19,6 +19,7 @@ export type QueueFilters = {
   category: QueueCategory | null;
   limit: number;
   offset: number;
+  cursor: { createdAt: string; id: string } | null;
 };
 
 type FilterInput = Partial<Record<keyof QueueFilters, string | null>>;
@@ -29,7 +30,8 @@ type FilterResult =
         | 'invalid_status'
         | 'invalid_category'
         | 'invalid_limit'
-        | 'invalid_offset';
+        | 'invalid_offset'
+        | 'invalid_cursor';
     };
 
 export function parseQueueFilters(input: FilterInput): FilterResult {
@@ -47,7 +49,21 @@ export function parseQueueFilters(input: FilterInput): FilterResult {
     return { error: 'invalid_limit' };
   if (!/^\d+$/.test(rawOffset) || offset > 100_000)
     return { error: 'invalid_offset' };
-  return { filters: { status, category, limit, offset } };
+  let cursor = null;
+  if (input.cursor != null) {
+    const match =
+      /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3})(\d{3})Z_([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/.exec(
+        input.cursor,
+      );
+    if (!match || input.offset != null || match[1].startsWith('0000'))
+      return { error: 'invalid_cursor' };
+    const millis = match[1] + 'Z';
+    const date = new Date(millis);
+    if (!Number.isFinite(date.getTime()) || date.toISOString() !== millis)
+      return { error: 'invalid_cursor' };
+    cursor = { createdAt: match[1] + match[2] + 'Z', id: match[3] };
+  }
+  return { filters: { status, category, limit, offset, cursor } };
 }
 
 function isQueueStatus(value: string): value is QueueStatus {
@@ -70,7 +86,8 @@ export type QueueSelection = QueueFilters & {
 };
 
 export interface QueueReader {
-  /** Filter by owner when present and sort by createdAt DESC, id DESC before pagination. */
+  /** Apply owner and filters, then the exclusive cursor, then descending order.
+   * Return UTC createdAt with six fractional digits to preserve PostgreSQL precision. */
   read(selection: QueueSelection): Promise<QueueItem[]>;
 }
 
@@ -79,12 +96,23 @@ export function createRepairQueue(reader: QueueReader) {
     async list(
       actor: QueueActor,
       filters: QueueFilters,
-    ): Promise<{ items: QueueItem[] }> {
+    ): Promise<{ items: QueueItem[]; nextCursor: string | null }> {
       const items = await reader.read({
         ...filters,
+        limit: filters.limit + 1,
         ownerId: actor.role === 'resident' ? actor.id : null,
       });
-      return { items };
+      const more = items.length > filters.limit;
+      const page = items.slice(0, filters.limit);
+      const last = page.at(-1);
+      const nextCursor = more && last ? `${last.createdAt}_${last.id}` : null;
+      return {
+        items: page.map((row) => ({
+          ...row,
+          createdAt: new Date(row.createdAt).toISOString(),
+        })),
+        nextCursor,
+      };
     },
   };
 }

@@ -105,7 +105,7 @@ test(
         entries
           .filter((row) => row.event === 'db.query.finish')
           .map(({ operation, rows }) => [operation, rows]),
-        [['requests.list', count]],
+        [['requests.list', count + Number(queue.value.nextCursor !== null)]],
         'one SELECT for the entire page, regardless of its size',
       );
     }

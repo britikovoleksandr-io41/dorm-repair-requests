@@ -70,6 +70,7 @@ export function queueFilters(params) {
     category: params.get('category'),
     limit: params.get('limit'),
     offset: params.get('offset'),
+    cursor: params.get('cursor'),
   });
   if ('error' in result) throw new AppError(400, result.error);
   return result.filters;
