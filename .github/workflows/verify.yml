@@ -104,7 +104,7 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$DEPLOY_HOOK"
-          curl --fail --silent --output /dev/null --max-time 20             --get --data-urlencode "imgURL=$IMAGE" "$DEPLOY_HOOK"
+          curl --fail --silent --output /dev/null --max-time 20 --get --data-urlencode "imgURL=$IMAGE" "$DEPLOY_HOOK"
       - name: Wait for the deployed SHA and readiness
         env:
           STAGING_URL: ${{ vars.STAGING_URL }}
@@ -121,3 +121,10 @@ jobs:
           done
           echo "Staging did not become ready at $GITHUB_SHA" >&2
           exit 1
+      - name: Verify resident and technician repair on staging
+        env:
+          STAGING_URL: ${{ vars.STAGING_URL }}
+          EXPECTED_SHA: ${{ github.sha }}
+          STAGING_RESIDENT_TOKEN: ${{ secrets.STAGING_RESIDENT_TOKEN }}
+          STAGING_TECHNICIAN_TOKEN: ${{ secrets.STAGING_TECHNICIAN_TOKEN }}
+        run: node scripts/verify-staging.js

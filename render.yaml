@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: dorm-repairs-britikov-lab04
+    runtime: docker
+    branch: main
+    autoDeployTrigger: 'off'
+    healthCheckPath: /ready
+    envVars:
+      - key: AUTO_MIGRATE
+        value: '1'
+      - key: DATABASE_URL
+        sync: false
+      - key: ACTOR_TOKENS
+        sync: false
