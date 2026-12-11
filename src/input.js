@@ -1,7 +1,5 @@
+import { isQueueCategory, parseQueueFilters } from '@dorm/repair-queue';
 import { AppError } from './errors.js';
-
-const categories = ['plumbing', 'electrical', 'furniture', 'other'];
-const statuses = ['open', 'in_progress', 'resolved'];
 
 function text(input, name, max) {
   const value = typeof input[name] === 'string' ? input[name].trim() : '';
@@ -51,7 +49,7 @@ export function creation(input, key) {
     throw new AppError(400, 'invalid_idempotency_key');
   }
   const category = text(input, 'category', 20);
-  if (!categories.includes(category)) {
+  if (!isQueueCategory(category)) {
     throw new AppError(400, 'invalid_category');
   }
   return {
@@ -67,23 +65,12 @@ export function repairNote(input) {
 }
 
 export function queueFilters(params) {
-  const status = params.get('status');
-  const category = params.get('category');
-  const rawLimit = params.get('limit') ?? '20';
-  const rawOffset = params.get('offset') ?? '0';
-  const limit = Number(rawLimit);
-  const offset = Number(rawOffset);
-  if (status !== null && !statuses.includes(status)) {
-    throw new AppError(400, 'invalid_status');
-  }
-  if (category !== null && !categories.includes(category)) {
-    throw new AppError(400, 'invalid_category');
-  }
-  if (!/^\d+$/.test(rawLimit) || limit < 1 || limit > 100) {
-    throw new AppError(400, 'invalid_limit');
-  }
-  if (!/^\d+$/.test(rawOffset) || offset > 100_000) {
-    throw new AppError(400, 'invalid_offset');
-  }
-  return { status, category, limit, offset };
+  const result = parseQueueFilters({
+    status: params.get('status'),
+    category: params.get('category'),
+    limit: params.get('limit'),
+    offset: params.get('offset'),
+  });
+  if ('error' in result) throw new AppError(400, result.error);
+  return result.filters;
 }

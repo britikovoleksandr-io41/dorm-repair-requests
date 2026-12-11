@@ -1,4 +1,8 @@
-import type { QueueItem, QueueReader } from '@dorm/repair-queue';
+import {
+  queueOrder,
+  type QueueItem,
+  type QueueReader,
+} from '@dorm/repair-queue';
 import { requestColumns } from './postgres.js';
 
 type QueueRow = Omit<QueueItem, 'createdAt'> & { createdAt: Date };
@@ -11,11 +15,14 @@ interface QueueDatabase {
   ): Promise<{ rows: QueueRow[] }>;
 }
 
+const orderColumns = { createdAt: 'created_at', id: 'id' };
+const orderBy = queueOrder.map((key) => `${orderColumns[key]} DESC`).join(', ');
+
 export const queueSql = `SELECT ${requestColumns} FROM repair_requests
   WHERE ($1::text IS NULL OR resident_id = $1)
     AND ($2::text IS NULL OR status = $2)
     AND ($3::text IS NULL OR category = $3)
-  ORDER BY created_at DESC, id DESC LIMIT $4 OFFSET $5`;
+  ORDER BY ${orderBy} LIMIT $4 OFFSET $5`;
 
 export function postgresQueueReader(db: QueueDatabase): QueueReader {
   return {
