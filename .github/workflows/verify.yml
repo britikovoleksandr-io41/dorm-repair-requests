@@ -49,6 +49,8 @@ jobs:
       - run: make test
         env:
           DATABASE_URL: postgresql://lab:lab@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/repairs
+      - name: Mutation tests for status transitions
+        run: make mutation
       - name: Conventional Commits
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before || '0000000000000000000000000000000000000000' }}
