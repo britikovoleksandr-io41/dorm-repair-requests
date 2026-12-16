@@ -1,0 +1,72 @@
+ЛР2–3 · Повторна локальна перевірка курсора · 16.12.2026
+Node.js v25.7.0, npm 11.10.1, окремий контейнер postgres:17-alpine для кожної ревізії.
+Кожну ревізію розпаковано через git archive в окремий каталог.
+Перед тестами виконано npm ci --no-audit --no-fund --prefer-offline та npm run build.
+У стеку помилок шлях до тимчасового каталогу замінено на <repo>.
+
+c643941dc0443625aa9ad5e6414a811b9e846060
+$ env -u DATABASE_URL sh scripts/with-db.sh node --test --test-concurrency=1 --test-name-pattern='cursor|breaks timestamp' submission/verify-lab02.js test/postgres-verification.test.js
+✖ cursor skips a newer insertion that shifts an OFFSET page (188.92425ms)
+✖ queue validates filters and breaks timestamp ties before pagination (144.575833ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 487.894083
+
+✖ failing tests:
+
+test at submission/verify-lab02.js:31:1
+✖ cursor skips a newer insertion that shifts an OFFSET page (188.92425ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(value.nextCursor)
+
+      at TestContext.<anonymous> (file://<repo>/submission/verify-lab02.js:56:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1127:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/postgres-verification.test.js:156:1
+✖ queue validates filters and breaks timestamp ties before pagination (144.575833ms)
+  AssertionError [ERR_ASSERTION]: {"items":[]}
+
+  200 !== 400
+
+      at file://<repo>/test/api-scenario.js:16:12
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/test/postgres-verification.test.js:178:22)
+      at async Test.run (node:internal/test_runner/test:1127:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+Код завершення: 1
+
+f39b8e6d2123588ea0bf1a1bcfd4a56b6b878fa5
+$ env -u DATABASE_URL sh scripts/with-db.sh node --test --test-concurrency=1 --test-name-pattern='cursor|breaks timestamp' submission/verify-lab02.js test/postgres-verification.test.js
+✔ cursor skips a newer insertion that shifts an OFFSET page (167.984792ms)
+✔ queue validates filters and breaks timestamp ties before pagination (157.473666ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 473.579792
+Код завершення: 0

@@ -14,7 +14,16 @@
 
 - [Версія](https://dorm-repairs-britikov-lab04.onrender.com/version) повернула `5b03c12c1b920244ce9b144fd5ccef647947b062` після злиття ЛР5.
 - [Готовність](https://dorm-repairs-britikov-lab04.onrender.com/ready) повернула `ready`, [стан процесу](https://dorm-repairs-britikov-lab04.onrender.com/health) — `ok`.
-- Сценарій з авторизацією на публічній адресі не перевірено. Для нього потрібні тестові токени мешканця та майстра.
+
+## Сценарій на Render після злиття PR #6 · 12.12.2026 за Києвом
+
+У [першій спробі](https://github.com/britikovoleksandr-io41/dorm-repair-requests/actions/runs/48892429872/job/150362885549) запуску `48892429872` крок `Verify resident and technician repair on staging` завершився до створення заявки з помилкою `Missing staging credentials, URL or SHA`.
+
+У [другій спробі](https://github.com/britikovoleksandr-io41/dorm-repair-requests/actions/runs/48892429872/job/150370356971) на тій самій ревізії `8353a6f` крок пройшов. Мешканець створив заявку, майстер знайшов її в черзі, взяв у роботу й закрив. Мешканець перечитав усі три стани. Нижче наведено рядок виводу `node scripts/verify-staging.js` з часом GitHub Actions у UTC.
+
+```text
+2026-12-11T23:05:21.4596355Z {"sha":"8353a6f5cf9c6c8b9741810857019ead5b73a675","requestId":"ad0ce776-756b-483a-adf1-aafacd909d10","history":["open","in_progress","resolved"],"queue":true,"ready":true}
+```
 
 ## Перевірка після деплою
 

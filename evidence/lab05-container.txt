@@ -1,4 +1,7 @@
-$ docker build --build-arg APP_SHA=4d4a25fc98247f23675891a5e092459311df0a1e -t dorm-repair-requests:lab05-4d4a25f .
+16.12.2026 · Локальна збірка з git archive 8353a6f.
+Перший запуск до додавання користувачів має відхилити конфігурацію. Після INSERT скрипт перевіряє сценарій заявки та реакцію на зупинку БД.
+
+$ docker build --progress=plain --build-arg APP_SHA=8353a6f5cf9c6c8b9741810857019ead5b73a675 -t dorm-repair-requests:lab05-8353a6f .
 #0 building with "desktop-linux" instance using docker driver
 
 #1 [internal] load build definition from Dockerfile
@@ -6,22 +9,22 @@ $ docker build --build-arg APP_SHA=4d4a25fc98247f23675891a5e092459311df0a1e -t d
 #1 DONE 0.0s
 
 #2 [internal] load metadata for docker.io/library/node:24-bookworm-slim
-#2 DONE 0.0s
+#2 DONE 1.4s
 
 #3 [internal] load .dockerignore
 #3 transferring context: 312B done
 #3 DONE 0.0s
 
 #4 [internal] load build context
-#4 transferring context: 149.31kB done
+#4 transferring context: 165.13kB done
 #4 DONE 0.0s
 
-#5 [build 1/9] FROM docker.io/library/node:24-bookworm-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e
-#5 resolve docker.io/library/node:24-bookworm-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e 0.0s done
+#5 [build 1/9] FROM docker.io/library/node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8
+#5 resolve docker.io/library/node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 0.0s done
 #5 DONE 0.0s
 
 #6 [build 2/9] WORKDIR /app
-#6 CACHED
+#6 DONE 0.0s
 
 #7 [build 3/9] COPY package.json package-lock.json ./
 #7 DONE 0.0s
@@ -30,15 +33,15 @@ $ docker build --build-arg APP_SHA=4d4a25fc98247f23675891a5e092459311df0a1e -t d
 #8 DONE 0.0s
 
 #9 [build 5/9] RUN npm ci --no-audit --no-fund
-#9 10.55 npm warn deprecated eslint@9.39.3: This version is no longer supported. Please see https://eslint.org/version-support for other options.
-#9 16.82 
-#9 16.82 added 273 packages in 17s
-#9 16.82 npm notice
-#9 16.82 npm notice New major version of npm available! 11.19.0 -> 12.2.3
-#9 16.82 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
-#9 16.82 npm notice To update run: npm install -g npm@12.2.3
-#9 16.82 npm notice
-#9 DONE 16.9s
+#9 6.022 npm warn deprecated eslint@9.39.3: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+#9 9.148
+#9 9.148 added 274 packages in 9s
+#9 9.149 npm notice
+#9 9.149 npm notice New major version of npm available! 11.21.3 -> 12.2.3
+#9 9.149 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#9 9.149 npm notice To update run: npm install -g npm@12.2.3
+#9 9.149 npm notice
+#9 DONE 9.3s
 
 #10 [build 6/9] COPY tsconfig.json ./
 #10 DONE 0.0s
@@ -50,13 +53,13 @@ $ docker build --build-arg APP_SHA=4d4a25fc98247f23675891a5e092459311df0a1e -t d
 #12 DONE 0.0s
 
 #13 [build 9/9] RUN npm run build && npm prune --omit=dev --no-audit --no-fund
-#13 0.128 
-#13 0.128 > dorm-repair-requests@0.1.0 build
-#13 0.128 > tsc -p packages/repair-queue && tsc
-#13 0.128 
-#13 5.031 
-#13 5.031 removed 258 packages in 4s
-#13 DONE 5.0s
+#13 0.127
+#13 0.127 > dorm-repair-requests@0.1.0 build
+#13 0.127 > tsc -p packages/repair-queue && tsc
+#13 0.127
+#13 7.072
+#13 7.072 removed 259 packages in 6s
+#13 DONE 7.1s
 
 #14 [runtime 3/8] COPY --from=build /app/package.json ./
 #14 DONE 0.0s
@@ -78,34 +81,34 @@ $ docker build --build-arg APP_SHA=4d4a25fc98247f23675891a5e092459311df0a1e -t d
 
 #20 exporting to image
 #20 exporting layers 0.1s done
-#20 exporting manifest sha256:00f8fd79b6d493f88bcdd0504966f0c9058abd53abe0fa245fb04f0dbfb17448 done
-#20 exporting config sha256:aef2d2350b729c65171f253aa04b0e575919441fe992e347d58e6404f236d687 done
-#20 exporting attestation manifest sha256:05b52c928d16a9eed671f87cea0c9a83a5218128a0f648ce5d19f54313ff4a17 done
-#20 exporting manifest list sha256:d3e4e9a5165c7e22af3b38a5f14d5be92690927c6696755cad777e7812124885 done
-#20 naming to docker.io/library/dorm-repair-requests:lab05-4d4a25f done
-#20 unpacking to docker.io/library/dorm-repair-requests:lab05-4d4a25f 0.0s done
-#20 DONE 0.1s
-$ sh scripts/verify-container.sh dorm-repair-requests:lab05-4d4a25f 4d4a25fc98247f23675891a5e092459311df0a1e
+#20 exporting manifest sha256:fee14e03d86941b083a2b2f3c4baa84a78245e5d5c6c5af9ab02fe0b9bc00a8c done
+#20 exporting config sha256:a2323821ebe49f2abaa95a0aa3106a9429d85de5cb0118a5c7552ac8a91e3f9f done
+#20 exporting attestation manifest sha256:cbd074f3ef24e022465212dc8a07c2ee0537f40f2776d822c94ee1323e93216a done
+#20 exporting manifest list sha256:7d761d6700e4825d8775aee2dc56caca44924fa53eef46053be5389b1696ac0f done
+#20 naming to docker.io/library/dorm-repair-requests:lab05-8353a6f done
+#20 unpacking to docker.io/library/dorm-repair-requests:lab05-8353a6f 0.0s done
+#20 DONE 0.2s
+$ sh scripts/verify-container.sh dorm-repair-requests:lab05-8353a6f 8353a6f5cf9c6c8b9741810857019ead5b73a675
 {"operation":"startup.ping","event":"db.query.start","businessProcessId":null,"initiator":null}
-{"operation":"startup.ping","rows":1,"durationMs":9.802041,"event":"db.query.finish","businessProcessId":null,"initiator":null}
+{"operation":"startup.ping","rows":1,"durationMs":8.479125000000003,"event":"db.query.finish","businessProcessId":null,"initiator":null}
 {"event":"db.connect.start","businessProcessId":null,"initiator":null}
 {"event":"db.connect.finish","businessProcessId":null,"initiator":null}
 {"operation":"transaction.begin","event":"db.query.start","businessProcessId":null,"initiator":null}
-{"operation":"transaction.begin","rows":null,"durationMs":0.19250000000000256,"event":"db.query.finish","businessProcessId":null,"initiator":null}
+{"operation":"transaction.begin","rows":null,"durationMs":0.22945799999999394,"event":"db.query.finish","businessProcessId":null,"initiator":null}
 {"operation":"migrations.lock","event":"db.query.start","businessProcessId":null,"initiator":null}
-{"operation":"migrations.lock","rows":1,"durationMs":0.3168329999999955,"event":"db.query.finish","businessProcessId":null,"initiator":null}
+{"operation":"migrations.lock","rows":1,"durationMs":0.38195799999999736,"event":"db.query.finish","businessProcessId":null,"initiator":null}
 {"operation":"migrations.bookkeeping","event":"db.query.start","businessProcessId":null,"initiator":null}
-{"operation":"migrations.bookkeeping","rows":null,"durationMs":1.7843749999999972,"event":"db.query.finish","businessProcessId":null,"initiator":null}
+{"operation":"migrations.bookkeeping","rows":null,"durationMs":2.046834000000004,"event":"db.query.finish","businessProcessId":null,"initiator":null}
 {"operation":"migrations.lookup","event":"db.query.start","businessProcessId":null,"initiator":null}
-{"operation":"migrations.lookup","rows":0,"durationMs":0.6179580000000016,"event":"db.query.finish","businessProcessId":null,"initiator":null}
+{"operation":"migrations.lookup","rows":0,"durationMs":0.675457999999999,"event":"db.query.finish","businessProcessId":null,"initiator":null}
 {"operation":"migrations.apply.001-initial.sql","event":"db.query.start","businessProcessId":null,"initiator":null}
-{"operation":"migrations.apply.001-initial.sql","durationMs":3.558458999999999,"event":"db.query.finish","businessProcessId":null,"initiator":null}
+{"operation":"migrations.apply.001-initial.sql","durationMs":4.740416000000003,"event":"db.query.finish","businessProcessId":null,"initiator":null}
 {"operation":"migrations.record","event":"db.query.start","businessProcessId":null,"initiator":null}
-{"operation":"migrations.record","rows":1,"durationMs":0.18541700000000105,"event":"db.query.finish","businessProcessId":null,"initiator":null}
+{"operation":"migrations.record","rows":1,"durationMs":1.934624999999997,"event":"db.query.finish","businessProcessId":null,"initiator":null}
 {"operation":"transaction.commit","event":"db.query.start","businessProcessId":null,"initiator":null}
-{"operation":"transaction.commit","rows":null,"durationMs":0.40529200000000287,"event":"db.query.finish","businessProcessId":null,"initiator":null}
+{"operation":"transaction.commit","rows":null,"durationMs":0.7667080000000084,"event":"db.query.finish","businessProcessId":null,"initiator":null}
 {"operation":"startup.actors","event":"db.query.start","businessProcessId":null,"initiator":null}
-{"operation":"startup.actors","rows":0,"durationMs":0.42858299999999616,"event":"db.query.finish","businessProcessId":null,"initiator":null}
+{"operation":"startup.actors","rows":0,"durationMs":0.732791000000006,"event":"db.query.finish","businessProcessId":null,"initiator":null}
 file:///app/dist/main.js:22
         throw new Error('Actor configuration does not match database users');
               ^
@@ -114,16 +117,17 @@ Error: Actor configuration does not match database users
     at file:///app/dist/main.js:22:15
     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
 
-Node.js v24.20.0
-      name       
+Node.js v24.24.0
+      name
 -----------------
  001-initial.sql
 (1 row)
 
 INSERT 0 4
 GET /ready {"status":"ready"}
-GET /version {"sha":"4d4a25fc98247f23675891a5e092459311df0a1e"}
+GET /version {"sha":"8353a6f5cf9c6c8b9741810857019ead5b73a675"}
 Container HTTP repair journey passed
+{"sha":"8353a6f5cf9c6c8b9741810857019ead5b73a675","requestId":"b97f4701-baee-42ff-9e4b-58fab90c62f1","history":["open","in_progress","resolved"],"queue":true,"ready":true}
 GET /ready with PostgreSQL stopped: 503
 GET /health with PostgreSQL stopped: 200
-verify-container exit=0
+Код завершення: 0
